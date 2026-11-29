@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pl">
 <head>
@@ -18,15 +17,20 @@
 
         <nav class="tabs">
             <button class="tab active" data-tab="postac">POSTAĆ</button>
+            <button class="tab" data-tab="equipment">EQUIPMENT</button>
             <button class="tab" data-tab="sklep">SKLEP</button>
+            <button class="tab" data-tab="levelup">LEVEL UP</button>
             <button class="tab" data-tab="questy">QUESTY</button>
         </nav>
 
+        <!-- POSTAĆ -->
+
         <section id="postac" class="tab-content">
+
             <div class="health">
                 <div class="health-info">
                     <span>Zdrowie</span>
-                    <span id="hp-text">85 / 100</span>
+                    <span id="hp-text">100 / 100</span>
                 </div>
                 <div class="health-track">
                     <div id="hp-bar" class="health-fill"></div>
@@ -64,16 +68,94 @@
                 <div id="items" class="items"></div>
                 <p id="inventory-message"></p>
             </div>
+
         </section>
 
+        <!-- EQUIPMENT -->
+
+        <section id="equipment" class="tab-content" hidden>
+
+            <h2>Wyposażenie Geralta</h2>
+
+            <div class="weight-box">
+                <div class="weight-info">
+                    <span>Obciążenie</span>
+                    <strong id="weight-text">0 / 36 kg</strong>
+                </div>
+                <div class="weight-track">
+                    <div id="weight-bar" class="weight-fill"></div>
+                </div>
+                <p id="weight-message"></p>
+            </div>
+
+            <div class="equipment-stats">
+                <div class="equipment-stat">
+                    <span>Redukcja obrażeń</span>
+                    <strong id="armor-reduction">0%</strong>
+                </div>
+                <div class="equipment-stat">
+                    <span>Bonus do zwinności</span>
+                    <strong id="armor-agility">+0</strong>
+                </div>
+                <div class="equipment-stat">
+                    <span>Bonus do szczęścia</span>
+                    <strong id="armor-luck">+0</strong>
+                </div>
+                <div class="equipment-stat">
+                    <span>Bonus do mistycyzmu</span>
+                    <strong id="armor-mysticism">+0</strong>
+                </div>
+            </div>
+
+            <h3>Broń</h3>
+            <div id="equipment-weapon" class="equipment-grid"></div>
+
+            <h3>Hełm</h3>
+            <div id="equipment-helmet" class="equipment-grid"></div>
+
+            <h3>Napierśnik</h3>
+            <div id="equipment-chest" class="equipment-grid"></div>
+
+            <h3>Spodnie</h3>
+            <div id="equipment-pants" class="equipment-grid"></div>
+
+            <h3>Buty</h3>
+            <div id="equipment-boots" class="equipment-grid"></div>
+
+            <p id="equipment-message"></p>
+
+        </section>
+
+        <!-- SKLEP -->
+
         <section id="sklep" class="tab-content" hidden>
+
             <h2>Sklep</h2>
             <p>Złoto: <strong id="shop-gold">100</strong></p>
             <div id="shop-items" class="shop-items"></div>
             <p id="shop-message"></p>
+
         </section>
 
+        <!-- LEVEL UP -->
+
+        <section id="levelup" class="tab-content" hidden>
+
+            <h2>Rozwój postaci</h2>
+
+            <div class="points-info">
+                Dostępne punkty:
+                <strong id="skill-points">0</strong>
+            </div>
+
+            <div id="levelup-stats"></div>
+
+        </section>
+
+        <!-- QUESTY -->
+
         <section id="questy" class="tab-content" hidden>
+
             <h2>Dostępne zadania</h2>
             <div id="available-quests"></div>
 
@@ -82,9 +164,13 @@
 
             <h2>Ukończone zadania</h2>
             <div id="completed-quests"></div>
+
         </section>
 
+        <!-- WALKA -->
+
         <section id="battle" hidden>
+
             <div class="battle-header">
                 <h2 id="battle-quest-name">Walka</h2>
             </div>
@@ -132,7 +218,7 @@
             <div class="player-battle">
                 <div class="battle-player-info">
                     <span>Geralt</span>
-                    <span id="battle-player-hp">85 / 100</span>
+                    <span id="battle-player-hp">100 / 100</span>
                 </div>
 
                 <div class="health-track">
@@ -149,14 +235,14 @@
             <div id="battle-result" class="battle-result" hidden>
                 <h2 id="result-title"></h2>
                 <p id="result-description"></p>
-                <button id="return-button" class="battle-button">
-                    POWRÓT
-                </button>
+                <button id="return-button" class="battle-button">POWRÓT</button>
             </div>
+
         </section>
 
     </main>
 
     <script src="script.js"></script>
+
 </body>
 </html>

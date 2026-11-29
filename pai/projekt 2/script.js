@@ -1,17 +1,39 @@
-
 const player = {
     name: "Geralt",
     level: 1,
     xp: 0,
     maxXP: 100,
-    gold: 100,
-    hp: 85,
+    skillPoints: 0,
+
+    stats: {
+        agility: 3,
+        luck: 0,
+        mysticism: 0
+    },
+
+    gold: 100000,
+    hp: 100,
     maxHP: 100,
+
     weapon: {
+        id: "starter-sword",
         name: "Srebrny miecz",
         dmg: 15,
-        image: "anigivare.jpg"
+        image: "anigivare.jpg",
+        weight: 3
     },
+
+    ownedWeapons: [],
+
+    armor: {
+        helmet: null,
+        chest: null,
+        pants: null,
+        boots: null
+    },
+
+    ownedArmor: [],
+
     inventory: [
         {
             name: "Mikstura leczenia",
@@ -28,6 +50,140 @@ const player = {
     ]
 };
 
+// DANE WYPOSAŻENIA
+
+const armorItems = [
+    {
+        id: "leather-helmet",
+        name: "Skórzany kaptur",
+        slot: "helmet",
+        image: "helmet_leather.jpg",
+        price: 35,
+        weight: 2,
+        defense: 3,
+        agility: 1,
+        luck: 0,
+        mysticism: 0,
+        description: "Lekki kaptur ze skóry."
+    },
+    {
+        id: "steel-helmet",
+        name: "Stalowy hełm",
+        slot: "helmet",
+        image: "helmet_steel.jpg",
+        price: 75,
+        weight: 6,
+        defense: 10,
+        agility: 0,
+        luck: 0,
+        mysticism: 1,
+        description: "Ciężki hełm zapewniający dobrą ochronę."
+    },
+    {
+        id: "leather-chest",
+        name: "Skórzana kurtka",
+        slot: "chest",
+        image: "chest_leather.jpg",
+        price: 60,
+        weight: 5,
+        defense: 7,
+        agility: 1,
+        luck: 0,
+        mysticism: 0,
+        description: "Lekka zbroja nieograniczająca ruchów."
+    },
+    {
+        id: "steel-chest",
+        name: "Stalowy napierśnik",
+        slot: "chest",
+        image: "chest_steel.jpg",
+        price: 120,
+        weight: 12,
+        defense: 20,
+        agility: -1,
+        luck: 0,
+        mysticism: 0,
+        description: "Solidna ochrona przed ciosami."
+    },
+    {
+        id: "leather-pants",
+        name: "Skórzane spodnie",
+        slot: "pants",
+        image: "pants_leather.jpg",
+        price: 40,
+        weight: 3,
+        defense: 4,
+        agility: 1,
+        luck: 0,
+        mysticism: 0,
+        description: "Wygodne spodnie do podróży."
+    },
+    {
+        id: "steel-pants",
+        name: "Wzmocnione spodnie",
+        slot: "pants",
+        image: "pants_steel.jpg",
+        price: 85,
+        weight: 8,
+        defense: 12,
+        agility: -1,
+        luck: 0,
+        mysticism: 0,
+        description: "Spodnie z metalowymi wzmocnieniami."
+    },
+    {
+        id: "leather-boots",
+        name: "Skórzane buty",
+        slot: "boots",
+        image: "boots_leather.jpg",
+        price: 30,
+        weight: 2,
+        defense: 3,
+        agility: 1,
+        luck: 1,
+        mysticism: 0,
+        description: "Lekkie buty zapewniające swobodę ruchu."
+    },
+    {
+        id: "steel-boots",
+        name: "Stalowe buty",
+        slot: "boots",
+        image: "boots_steel.jpg",
+        price: 70,
+        weight: 6,
+        defense: 9,
+        agility: -1,
+        luck: 0,
+        mysticism: 1,
+        description: "Ciężkie buty z metalowymi elementami."
+    }
+];
+
+const weaponItems = [
+    {
+        id: "wolf-sword",
+        name: "Miecz Wilka",
+        type: "weapon",
+        image: "sword_wolf.jpg",
+        price: 100,
+        dmg: 22,
+        weight: 4,
+        description: "Solidny miecz wiedźmiński."
+    },
+    {
+        id: "steel-sword",
+        name: "Stalowy miecz",
+        type: "weapon",
+        image: "sword_steel.jpg",
+        price: 150,
+        dmg: 28,
+        weight: 6,
+        description: "Ciężki miecz zadający duże obrażenia."
+    }
+];
+
+// SKLEP
+
 const shopItems = [
     {
         name: "Mikstura leczenia",
@@ -37,27 +193,17 @@ const shopItems = [
         image: "mikstura.jpg"
     },
     {
-        name: "Wzmocnienie",
-        price: 25,
-        description: "Zwiększa obrażenia o 10",
-        type: "strength",
-        image: "anigivare.jpg"
-    },
-    {
-        name: "Lepszy miecz",
-        price: 60,
-        description: "Zwiększa obrażenia o 20",
-        type: "sword",
-        image: "anigivare.jpg"
-    },
-    {
         name: "Bomba",
         price: 20,
         description: "Zadaje 25 obrażeń podczas walki",
         type: "bomb",
         image: "bomba.jpg"
-    }
+    },
+    ...armorItems,
+    ...weaponItems
 ];
+
+// QUESTY
 
 const quests = [
     {
@@ -107,17 +253,81 @@ let completedQuests = [];
 let currentQuest = null;
 let currentEnemy = null;
 let enemyHP = 0;
+
 let attackInterval = null;
 let attackPosition = 0;
 let attackDirection = 1;
+
 let battleActive = false;
 
 const $ = id => document.getElementById(id);
 
-// Zakładki
+
+// POMOCNICZE FUNKCJE WYPOSAŻENIA
+
+function getEquippedArmor() {
+    return Object.values(player.armor)
+        .filter(item => item !== null);
+}
+
+function getTotalWeight() {
+    let weight = player.weapon.weight;
+
+    getEquippedArmor().forEach(item => {
+        weight += item.weight;
+    });
+
+    return weight;
+}
+
+function getMaxWeight() {
+    return 30 + player.stats.agility * 2;
+}
+
+function isOverweight() {
+    return getTotalWeight() > getMaxWeight();
+}
+
+function getArmorDefense() {
+    const total = getEquippedArmor().reduce((sum, item) => {
+        return sum + item.defense;
+    }, 0);
+
+    return Math.min(total, 60);
+}
+
+function getArmorBonus(stat) {
+    return getEquippedArmor().reduce((sum, item) => {
+        return sum + item[stat];
+    }, 0);
+}
+
+function getEffectiveStat(stat) {
+    let value = player.stats[stat] + getArmorBonus(stat);
+
+    if (stat === "agility" && isOverweight()) {
+        value = Math.floor(value * 0.5);
+    }
+
+    return Math.max(0, value);
+}
+
+function getPlayerDamage() {
+    let damage = player.weapon.dmg;
+
+    if (isOverweight()) {
+        damage *= 0.8;
+    }
+
+    return Math.floor(damage);
+}
+
+
+// ZAKŁADKI
 
 document.querySelectorAll(".tab").forEach(button => {
     button.addEventListener("click", () => {
+
         document.querySelectorAll(".tab").forEach(tab => {
             tab.classList.remove("active");
         });
@@ -127,42 +337,66 @@ document.querySelectorAll(".tab").forEach(button => {
         });
 
         button.classList.add("active");
+
         $(button.dataset.tab).hidden = false;
+
+        if (button.dataset.tab === "equipment") {
+            renderEquipment();
+        }
+
     });
 });
 
-// Wyświetlanie postaci
+
+// WYŚWIETLANIE POSTACI
 
 function renderPlayer() {
+
     $("name").textContent = player.name;
     $("level").textContent = "Poziom " + player.level;
 
     $("gold").textContent = player.gold;
     $("shop-gold").textContent = player.gold;
-    $("damage").textContent = player.weapon.dmg;
 
-    $("hp-text").textContent = `${player.hp} / ${player.maxHP}`;
-    $("hp-bar").style.width = `${player.hp / player.maxHP * 100}%`;
+    $("damage").textContent = getPlayerDamage();
 
-    $("xp-text").textContent = `${player.xp} / ${player.maxXP}`;
-    $("xp-bar").style.width = `${player.xp / player.maxXP * 100}%`;
+    $("hp-text").textContent =
+        `${player.hp} / ${player.maxHP}`;
+
+    $("hp-bar").style.width =
+        `${player.hp / player.maxHP * 100}%`;
+
+    $("xp-text").textContent =
+        `${player.xp} / ${player.maxXP}`;
+
+    $("xp-bar").style.width =
+        `${player.xp / player.maxXP * 100}%`;
 
     $("weapon").innerHTML = `
         <div class="item">
-            <img src="${player.weapon.image}" alt="Miecz">
+            <img src="${player.weapon.image}" alt="${player.weapon.name}">
             <strong>${player.weapon.name}</strong>
-            <p>Obrażenia: ${player.weapon.dmg}</p>
+            <p>Obrażenia: ${getPlayerDamage()}</p>
+            <p>Waga: ${player.weapon.weight} kg</p>
         </div>
     `;
 
     renderInventory();
+    renderLevelUp();
+    renderEquipment();
 }
 
+
+// ZWYKŁY EKWIPUNEK
+
 function renderInventory() {
+
     $("items").innerHTML = "";
 
     player.inventory.forEach((item, index) => {
+
         const element = document.createElement("div");
+
         element.className = "item";
 
         element.innerHTML = `
@@ -172,118 +406,544 @@ function renderInventory() {
         `;
 
         if (item.type !== "bomb") {
-            element.addEventListener("click", () => useItem(index));
+            element.addEventListener("click", () => {
+                useItem(index);
+            });
         }
 
         $("items").appendChild(element);
+
     });
 }
 
+
+// EQUIPMENT
+
+function renderEquipment() {
+
+    if (!$("equipment")) return;
+
+    const totalWeight = getTotalWeight();
+    const maxWeight = getMaxWeight();
+    const overloaded = isOverweight();
+
+    $("weight-text").textContent =
+        `${totalWeight} / ${maxWeight} kg`;
+
+    $("weight-bar").style.width =
+        `${Math.min(totalWeight / maxWeight * 100, 100)}%`;
+
+    $("weight-bar").classList.toggle("overweight", overloaded);
+
+    $("weight-message").classList.toggle("overweight", overloaded);
+
+    if (overloaded) {
+        $("weight-message").textContent =
+            "PRZECIĄŻENIE! Obrażenia -20%, zwinność -50%.";
+    } else {
+        $("weight-message").textContent =
+            "Waga wyposażenia jest prawidłowa.";
+    }
+
+    $("armor-reduction").textContent =
+        getArmorDefense() + "%";
+
+    $("armor-agility").textContent =
+        getArmorBonus("agility") >= 0
+            ? "+" + getArmorBonus("agility")
+            : getArmorBonus("agility");
+
+    $("armor-luck").textContent =
+        getArmorBonus("luck") >= 0
+            ? "+" + getArmorBonus("luck")
+            : getArmorBonus("luck");
+
+    $("armor-mysticism").textContent =
+        getArmorBonus("mysticism") >= 0
+            ? "+" + getArmorBonus("mysticism")
+            : getArmorBonus("mysticism");
+
+    renderEquipmentSlot("helmet", "equipment-helmet");
+    renderEquipmentSlot("chest", "equipment-chest");
+    renderEquipmentSlot("pants", "equipment-pants");
+    renderEquipmentSlot("boots", "equipment-boots");
+
+    renderEquipmentWeapons();
+
+}
+
+
+// WYŚWIETLANIE CZĘŚCI ZBROJI
+
+function renderEquipmentSlot(slot, containerId) {
+
+    const container = $(containerId);
+    container.innerHTML = "";
+
+    const equipped = player.armor[slot];
+
+    if (equipped) {
+
+        const element = document.createElement("div");
+
+        element.className = "equipment-item equipped";
+
+        element.innerHTML = `
+            <img src="${equipped.image}" alt="${equipped.name}">
+            <strong>${equipped.name}</strong>
+            <p>Założone</p>
+            <p>Redukcja obrażeń: ${equipped.defense}%</p>
+            <p>Waga: ${equipped.weight} kg</p>
+            <button>ZDEJMIJ</button>
+        `;
+
+        element.querySelector("button").addEventListener("click", () => {
+            unequipArmor(slot);
+        });
+
+        container.appendChild(element);
+
+    } else {
+
+        container.innerHTML = "<p>Brak założonego przedmiotu.</p>";
+
+    }
+
+    const owned = player.ownedArmor.filter(item => {
+        return item.slot === slot && item.id !== equipped?.id;
+    });
+
+    owned.forEach(item => {
+
+        const element = document.createElement("div");
+
+        element.className = "equipment-item";
+
+        element.innerHTML = `
+            <img src="${item.image}" alt="${item.name}">
+            <strong>${item.name}</strong>
+            <p>Redukcja obrażeń: ${item.defense}%</p>
+            <p>Waga: ${item.weight} kg</p>
+            <p>Zwinność: ${item.agility >= 0 ? "+" : ""}${item.agility}</p>
+            <p>Szczęście: ${item.luck >= 0 ? "+" : ""}${item.luck}</p>
+            <p>Mistycyzm: ${item.mysticism >= 0 ? "+" : ""}${item.mysticism}</p>
+            <button>ZAŁÓŻ</button>
+        `;
+
+        element.querySelector("button").addEventListener("click", () => {
+            equipArmor(item.id);
+        });
+
+        container.appendChild(element);
+
+    });
+
+}
+
+
+// ZAKŁADANIE ZBROJI
+
+function equipArmor(id) {
+
+    const item = player.ownedArmor.find(item => item.id === id);
+
+    if (!item) return;
+
+    const previous = player.armor[item.slot];
+
+    if (previous) {
+        player.ownedArmor.push(previous);
+    }
+
+    player.ownedArmor = player.ownedArmor.filter(owned => {
+        return owned.id !== item.id;
+    });
+
+    player.armor[item.slot] = item;
+
+    $("equipment-message").textContent =
+        `Założono: ${item.name}`;
+
+    renderPlayer();
+
+}
+
+
+// ZDEJMOWANIE ZBROJI
+
+function unequipArmor(slot) {
+
+    const item = player.armor[slot];
+
+    if (!item) return;
+
+    player.ownedArmor.push(item);
+    player.armor[slot] = null;
+
+    $("equipment-message").textContent =
+        `Zdjęto: ${item.name}`;
+
+    renderPlayer();
+
+}
+
+
+// WYŚWIETLANIE MIECZY
+
+function renderEquipmentWeapons() {
+
+    const container = $("equipment-weapon");
+    container.innerHTML = "";
+
+    const current = document.createElement("div");
+
+    current.className = "equipment-item equipped";
+
+    current.innerHTML = `
+        <img src="${player.weapon.image}" alt="${player.weapon.name}">
+        <strong>${player.weapon.name}</strong>
+        <p>Aktualna broń</p>
+        <p>Obrażenia: ${player.weapon.dmg}</p>
+        <p>Waga: ${player.weapon.weight} kg</p>
+    `;
+
+    container.appendChild(current);
+
+    player.ownedWeapons.forEach(weapon => {
+
+        const element = document.createElement("div");
+
+        element.className = "equipment-item";
+
+        element.innerHTML = `
+            <img src="${weapon.image}" alt="${weapon.name}">
+            <strong>${weapon.name}</strong>
+            <p>Obrażenia: ${weapon.dmg}</p>
+            <p>Waga: ${weapon.weight} kg</p>
+            <button>ZAŁÓŻ</button>
+        `;
+
+        element.querySelector("button").addEventListener("click", () => {
+            equipWeapon(weapon.id);
+        });
+
+        container.appendChild(element);
+
+    });
+
+}
+
+
+// ZAKŁADANIE MIECZA
+
+function equipWeapon(id) {
+
+    const index = player.ownedWeapons.findIndex(weapon => {
+        return weapon.id === id;
+    });
+
+    if (index === -1) return;
+
+    const newWeapon = player.ownedWeapons[index];
+
+    player.ownedWeapons.splice(index, 1);
+
+    player.ownedWeapons.push(player.weapon);
+
+    player.weapon = newWeapon;
+
+    $("equipment-message").textContent =
+        `Założono broń: ${newWeapon.name}`;
+
+    renderPlayer();
+
+}
+
+
+// UŻYWANIE PRZEDMIOTÓW POZA WALKĄ
+
 function useItem(index) {
+
     const item = player.inventory[index];
 
     if (!item || item.quantity <= 0) return;
 
     if (item.type === "healing") {
+
         if (player.hp === player.maxHP) {
-            $("inventory-message").textContent = "Masz pełne zdrowie!";
+            $("inventory-message").textContent =
+                "Masz pełne zdrowie!";
             return;
         }
 
-        player.hp = Math.min(player.maxHP, player.hp + 25);
+        const healing = Math.floor(
+            25 * (1 + getEffectiveStat("mysticism") * 0.1)
+        );
+
+        const previousHP = player.hp;
+
+        player.hp = Math.min(
+            player.maxHP,
+            player.hp + healing
+        );
+
+        const actualHealing = player.hp - previousHP;
+
         item.quantity--;
 
-        $("inventory-message").textContent = "Użyto mikstury leczenia!";
+        $("inventory-message").textContent =
+            `Odzyskano ${actualHealing} HP!`;
+
     }
 
     if (item.type === "strength") {
-        player.weapon.dmg += 10;
+
+        const boost = Math.floor(
+            10 * (1 + getEffectiveStat("mysticism") * 0.1)
+        );
+
+        player.weapon.dmg += boost;
         item.quantity--;
 
-        $("inventory-message").textContent = "Twoja broń została wzmocniona!";
+        $("inventory-message").textContent =
+            `Obrażenia zwiększone o ${boost}!`;
+
     }
 
     renderPlayer();
 }
 
-// Sklep
+
+// SKLEP
 
 function renderShop() {
-    $("shop-items").innerHTML = "";
+    const shop = document.getElementById("shop-items");
+    shop.innerHTML = "";
 
     shopItems.forEach((item, index) => {
-        const element = document.createElement("div");
-        element.className = "shop-item";
+        let alreadyBought = false;
 
-        element.innerHTML = `
-            <h3>${item.name}</h3>
-            <p>${item.description}</p>
-            <p>Cena: ${item.price} złota</p>
-            <button>KUP</button>
+        if (item.type === "armor") {
+            alreadyBought = player.ownedArmor.some(armor => armor.id === item.id) ||
+                Object.values(player.armor).some(armor => armor && armor.id === item.id);
+        }
+
+        if (item.type === "sword") {
+            alreadyBought = player.ownedWeapons.some(weapon => weapon.id === item.id) ||
+                player.weapon.id === item.id;
+        }
+
+        if (alreadyBought) {
+            return;
+        }
+
+        const div = document.createElement("div");
+        div.className = "shop-item";
+
+        div.innerHTML = `
+            <img src="${item.image}" alt="${item.name}">
+            <div>
+                <h3>${item.name}</h3>
+                <p>${item.description}</p>
+                <p>Cena: ${item.price} złota</p>
+            </div>
+            <button onclick="buyItem(${index})">Kup</button>
         `;
 
-        element.querySelector("button").addEventListener("click", () => {
-            buyItem(index);
-        });
-
-        $("shop-items").appendChild(element);
+        shop.appendChild(div);
     });
 }
 
+function getSlotName(slot) {
+
+    const names = {
+        helmet: "Hełm",
+        chest: "Napierśnik",
+        pants: "Spodnie",
+        boots: "Buty"
+    };
+
+    return names[slot];
+}
+
+
+// KUPOWANIE PRZEDMIOTÓW
+
 function buyItem(index) {
+
     const item = shopItems[index];
 
     if (player.gold < item.price) {
-        $("shop-message").textContent = "Nie masz wystarczająco złota!";
+        $("shop-message").textContent =
+            "Nie masz wystarczająco złota!";
         return;
     }
 
     player.gold -= item.price;
 
-    if (item.type === "sword") {
-        player.weapon.dmg += 20;
-        player.weapon.name = "Ulepszony srebrny miecz";
-    } else if (item.type === "strength") {
-        player.inventory.push({
-            name: item.name,
-            image: item.image,
-            type: "strength",
-            quantity: 1
-        });
+    if (item.slot) {
+
+        player.ownedArmor.push({ ...item });
+
+    } else if (item.type === "weapon") {
+
+        player.ownedWeapons.push({ ...item });
+
     } else {
-        const existing = player.inventory.find(i => i.type === item.type);
+
+        const existing = player.inventory.find(i => {
+            return i.type === item.type;
+        });
 
         if (existing) {
+
             existing.quantity++;
+
         } else {
+
             player.inventory.push({
                 name: item.name,
                 image: item.image,
                 type: item.type,
                 quantity: 1
             });
+
         }
     }
 
-    $("shop-message").textContent = `Kupiono: ${item.name}`;
+    $("shop-message").textContent =
+        `Kupiono: ${item.name}`;
 
     renderPlayer();
+
 }
 
-// Questy
+
+// LEVEL UP
+
+function renderLevelUp() {
+
+    $("skill-points").textContent = player.skillPoints;
+
+    const stats = [
+        {
+            id: "agility",
+            name: "Zwinność",
+            description: "Zwiększa szansę na uniknięcie ataku przeciwnika.",
+            effect: `Szansa na unik: ${Math.min(getEffectiveStat("agility") * 5, 50)}%`,
+            value: player.stats.agility
+        },
+        {
+            id: "luck",
+            name: "Szczęście",
+            description: "Zwiększa ilość zdobywanego złota i doświadczenia.",
+            effect: `Bonus do nagród: +${getEffectiveStat("luck") * 5}%`,
+            value: player.stats.luck
+        },
+        {
+            id: "mysticism",
+            name: "Mistycyzm",
+            description: "Zwiększa skuteczność używanych przedmiotów.",
+            effect: `Moc przedmiotów: +${getEffectiveStat("mysticism") * 10}%`,
+            value: player.stats.mysticism
+        },
+        {
+            id: "health",
+            name: "Zdrowie",
+            description: "Zwiększa maksymalną ilość punktów zdrowia.",
+            effect: `Maksymalne HP: ${player.maxHP}`,
+            value: player.maxHP
+        },
+        {
+            id: "damage",
+            name: "Obrażenia",
+            description: "Zwiększa obrażenia zadawane przeciwnikom.",
+            effect: `Obrażenia broni: ${getPlayerDamage()}`,
+            value: player.weapon.dmg
+        }
+    ];
+
+    $("levelup-stats").innerHTML = "";
+
+    stats.forEach(stat => {
+
+        const element = document.createElement("div");
+
+        element.className = "levelup-stat";
+
+        element.innerHTML = `
+            <div class="levelup-stat-info">
+                <h3>${stat.name}</h3>
+                <p>${stat.description}</p>
+                <strong>${stat.effect}</strong>
+            </div>
+
+            <button ${player.skillPoints <= 0 ? "disabled" : ""}>
+                +1 PUNKT
+            </button>
+        `;
+
+        element.querySelector("button").addEventListener("click", () => {
+            upgradeStat(stat.id);
+        });
+
+        $("levelup-stats").appendChild(element);
+
+    });
+}
+
+
+// ULEPSZANIE STATYSTYK
+
+function upgradeStat(stat) {
+
+    if (player.skillPoints <= 0) return;
+
+    player.skillPoints--;
+
+    if (stat === "agility") {
+        player.stats.agility++;
+    }
+
+    if (stat === "luck") {
+        player.stats.luck++;
+    }
+
+    if (stat === "mysticism") {
+        player.stats.mysticism++;
+    }
+
+    if (stat === "health") {
+        player.maxHP += 10;
+        player.hp = Math.min(player.maxHP, player.hp + 10);
+    }
+
+    if (stat === "damage") {
+        player.weapon.dmg += 2;
+    }
+
+    renderPlayer();
+
+}
+
+
+// QUESTY
 
 function renderQuests() {
+
     $("available-quests").innerHTML = "";
     $("accepted-quests").innerHTML = "";
     $("completed-quests").innerHTML = "";
 
     quests.forEach(quest => {
+
         const isAccepted = acceptedQuests.includes(quest.id);
         const isCompleted = completedQuests.includes(quest.id);
 
         if (isAccepted || isCompleted) return;
 
         const element = document.createElement("div");
+
         element.className = "quest-item";
 
         element.innerHTML = `
@@ -299,12 +959,15 @@ function renderQuests() {
         });
 
         $("available-quests").appendChild(element);
+
     });
 
     acceptedQuests.forEach(id => {
+
         const quest = quests.find(q => q.id === id);
 
         const element = document.createElement("div");
+
         element.className = "quest-item";
 
         element.innerHTML = `
@@ -320,12 +983,15 @@ function renderQuests() {
         });
 
         $("accepted-quests").appendChild(element);
+
     });
 
     completedQuests.forEach(id => {
+
         const quest = quests.find(q => q.id === id);
 
         const element = document.createElement("div");
+
         element.className = "quest-item";
 
         element.innerHTML = `
@@ -334,20 +1000,31 @@ function renderQuests() {
         `;
 
         $("completed-quests").appendChild(element);
+
     });
+
 }
+
+
+// PRZYJMOWANIE QUESTÓW
 
 function acceptQuest(id) {
+
     acceptedQuests.push(id);
+
     renderQuests();
+
 }
 
-// Walka
+
+// WALKA
 
 function startBattle(id) {
+
     currentQuest = quests.find(q => q.id === id);
     currentEnemy = currentQuest.enemy;
     enemyHP = currentEnemy.hp;
+
     battleActive = true;
 
     document.querySelectorAll(".tab-content").forEach(section => {
@@ -355,6 +1032,7 @@ function startBattle(id) {
     });
 
     document.querySelector(".tabs").hidden = true;
+
     $("battle").hidden = false;
 
     $("battle-quest-name").textContent = currentQuest.name;
@@ -364,7 +1042,6 @@ function startBattle(id) {
     `;
 
     $("enemy-name").textContent = currentEnemy.name;
-
     $("battle-log").textContent = "Rozpoczyna się walka!";
 
     $("attack-panel").hidden = true;
@@ -375,22 +1052,42 @@ function startBattle(id) {
     $("item-button").hidden = false;
     $("escape-button").hidden = false;
 
-    $("battle-player-hp").textContent = `${player.hp} / ${player.maxHP}`;
-    $("battle-player-hp-bar").style.width = `${player.hp / player.maxHP * 100}%`;
-
+    updatePlayerBattleHP();
     updateEnemyHP();
+
 }
 
-// Pasek zdrowia przeciwnika
+
+// PASEK ZDROWIA PRZECIWNIKA
 
 function updateEnemyHP() {
-    $("enemy-hp-text").textContent = `${enemyHP} / ${currentEnemy.hp}`;
-    $("enemy-hp-bar").style.width = `${Math.max(0, enemyHP / currentEnemy.hp * 100)}%`;
+
+    $("enemy-hp-text").textContent =
+        `${enemyHP} / ${currentEnemy.hp}`;
+
+    $("enemy-hp-bar").style.width =
+        `${Math.max(0, enemyHP / currentEnemy.hp * 100)}%`;
+
 }
 
-// Atak Geralta
+
+// PASEK ZDROWIA GRACZA
+
+function updatePlayerBattleHP() {
+
+    $("battle-player-hp").textContent =
+        `${player.hp} / ${player.maxHP}`;
+
+    $("battle-player-hp-bar").style.width =
+        `${player.hp / player.maxHP * 100}%`;
+
+}
+
+
+// ATAK GERALTA
 
 function startAttack() {
+
     if (!battleActive) return;
 
     $("attack-panel").hidden = false;
@@ -406,17 +1103,25 @@ function startAttack() {
     clearInterval(attackInterval);
 
     attackInterval = setInterval(() => {
+
         attackPosition += attackDirection * 2.5;
 
         if (attackPosition >= 100 || attackPosition <= 0) {
             attackDirection *= -1;
         }
 
-        $("attack-marker").style.left = attackPosition + "%";
+        $("attack-marker").style.left =
+            attackPosition + "%";
+
     }, 20);
+
 }
 
+
+// POTWIERDZENIE ATAKU
+
 $("attack-confirm").addEventListener("click", () => {
+
     if (!battleActive) return;
 
     clearInterval(attackInterval);
@@ -435,13 +1140,16 @@ $("attack-confirm").addEventListener("click", () => {
         multiplier = 0.5;
     }
 
-    const damage = Math.floor(player.weapon.dmg * multiplier);
+    const damage = Math.floor(
+        getPlayerDamage() * multiplier
+    );
 
     enemyHP = Math.max(0, enemyHP - damage);
 
     $("attack-panel").hidden = true;
 
-    $("battle-log").textContent = `Geralt zadaje ${damage} obrażeń!`;
+    $("battle-log").textContent =
+        `Geralt zadaje ${damage} obrażeń!`;
 
     updateEnemyHP();
 
@@ -451,21 +1159,51 @@ $("attack-confirm").addEventListener("click", () => {
     }
 
     enemyTurn();
+
 });
 
-// Tura przeciwnika
+
+// TURA PRZECIWNIKA
 
 function enemyTurn() {
+
     if (!battleActive) return;
 
-    const damage = Math.floor(Math.random() * 7) + currentEnemy.damage;
+    const dodgeChance = Math.min(
+        getEffectiveStat("agility") * 5,
+        50
+    );
+
+    const dodged = Math.random() * 100 < dodgeChance;
+
+    if (dodged) {
+
+        $("battle-log").textContent +=
+            " Geralt uniknął ataku przeciwnika!";
+
+        $("fight-button").hidden = false;
+        $("item-button").hidden = false;
+        $("escape-button").hidden = false;
+
+        return;
+
+    }
+
+    const rawDamage = Math.floor(
+        Math.random() * 7
+    ) + currentEnemy.damage;
+
+    const damage = Math.max(
+        1,
+        Math.floor(rawDamage * (1 - getArmorDefense() / 100))
+    );
 
     player.hp = Math.max(0, player.hp - damage);
 
-    $("battle-player-hp").textContent = `${player.hp} / ${player.maxHP}`;
-    $("battle-player-hp-bar").style.width = `${player.hp / player.maxHP * 100}%`;
+    updatePlayerBattleHP();
 
-    $("battle-log").textContent += ` ${currentEnemy.name} zadaje ${damage} obrażeń!`;
+    $("battle-log").textContent +=
+        ` ${currentEnemy.name} zadaje ${damage} obrażeń po uwzględnieniu pancerza!`;
 
     if (player.hp <= 0) {
         loseBattle();
@@ -475,11 +1213,14 @@ function enemyTurn() {
     $("fight-button").hidden = false;
     $("item-button").hidden = false;
     $("escape-button").hidden = false;
+
 }
 
-// Przedmioty w walce
+
+// PRZEDMIOTY W WALCE
 
 $("item-button").addEventListener("click", () => {
+
     if (!battleActive) return;
 
     $("item-panel").hidden = false;
@@ -490,29 +1231,55 @@ $("item-button").addEventListener("click", () => {
     $("escape-button").hidden = true;
 
     renderBattleItems();
+
 });
 
+
+// WYŚWIETLANIE PRZEDMIOTÓW W WALCE
+
 function renderBattleItems() {
+
     $("battle-items").innerHTML = "";
 
     player.inventory.forEach((item, index) => {
+
         if (item.quantity <= 0) return;
 
         const element = document.createElement("div");
+
         element.className = "battle-item";
 
         let description = "";
 
         if (item.type === "healing") {
-            description = "Przywraca 25 HP";
+
+            const healing = Math.floor(
+                25 * (1 + getEffectiveStat("mysticism") * 0.1)
+            );
+
+            description = `Przywraca ${healing} HP`;
+
         } else if (item.type === "strength") {
-            description = "Zwiększa obrażenia o 10";
+
+            const boost = Math.floor(
+                10 * (1 + getEffectiveStat("mysticism") * 0.1)
+            );
+
+            description = `Zwiększa obrażenia o ${boost}`;
+
         } else if (item.type === "bomb") {
-            description = "Zadaje 25 obrażeń";
+
+            const damage = Math.floor(
+                25 * (1 + getEffectiveStat("mysticism") * 0.1)
+            );
+
+            description = `Zadaje ${damage} obrażeń`;
+
         }
 
         element.innerHTML = `
             <img src="${item.image}" alt="${item.name}">
+
             <div class="battle-item-info">
                 <strong>${item.name}</strong>
                 <p>${description}</p>
@@ -525,14 +1292,21 @@ function renderBattleItems() {
         });
 
         $("battle-items").appendChild(element);
+
     });
 
     if ($("battle-items").innerHTML === "") {
-        $("battle-items").textContent = "Nie masz żadnych przedmiotów!";
+        $("battle-items").textContent =
+            "Nie masz żadnych przedmiotów!";
     }
+
 }
 
+
+// UŻYWANIE PRZEDMIOTÓW W WALCE
+
 function useBattleItem(index) {
+
     if (!battleActive) return;
 
     const item = player.inventory[index];
@@ -540,133 +1314,228 @@ function useBattleItem(index) {
     if (!item || item.quantity <= 0) return;
 
     if (item.type === "healing") {
+
         if (player.hp === player.maxHP) {
-            $("battle-log").textContent = "Masz pełne zdrowie!";
+
+            $("battle-log").textContent =
+                "Masz pełne zdrowie!";
+
             return;
+
         }
 
-        player.hp = Math.min(player.maxHP, player.hp + 25);
+        const healing = Math.floor(
+            25 * (1 + getEffectiveStat("mysticism") * 0.1)
+        );
+
+        const previousHP = player.hp;
+
+        player.hp = Math.min(
+            player.maxHP,
+            player.hp + healing
+        );
+
+        const actualHealing = player.hp - previousHP;
+
         item.quantity--;
 
-        $("battle-log").textContent = "Geralt używa mikstury leczenia!";
-    } else if (item.type === "strength") {
-        player.weapon.dmg += 10;
+        $("battle-log").textContent =
+            `Geralt używa mikstury leczenia i odzyskuje ${actualHealing} HP!`;
+
+    }
+
+    else if (item.type === "strength") {
+
+        const boost = Math.floor(
+            10 * (1 + getEffectiveStat("mysticism") * 0.1)
+        );
+
+        player.weapon.dmg += boost;
         item.quantity--;
 
-        $("battle-log").textContent = "Geralt wzmacnia swoją broń!";
-    } else if (item.type === "bomb") {
-        enemyHP = Math.max(0, enemyHP - 25);
+        $("battle-log").textContent =
+            `Geralt wzmacnia swoją broń o ${boost} obrażeń!`;
+
+    }
+
+    else if (item.type === "bomb") {
+
+        const bombDamage = Math.floor(
+            25 * (1 + getEffectiveStat("mysticism") * 0.1)
+        );
+
+        enemyHP = Math.max(
+            0,
+            enemyHP - bombDamage
+        );
+
         item.quantity--;
 
-        $("battle-log").textContent = "Geralt rzuca bombę! Przeciwnik otrzymuje 25 obrażeń!";
+        $("battle-log").textContent =
+            `Geralt rzuca bombę! Przeciwnik otrzymuje ${bombDamage} obrażeń!`;
 
         updateEnemyHP();
 
         if (enemyHP <= 0) {
+
             $("item-panel").hidden = true;
+
             winBattle();
+
             return;
+
         }
+
     }
 
     $("item-panel").hidden = true;
 
-    $("battle-player-hp").textContent = `${player.hp} / ${player.maxHP}`;
-    $("battle-player-hp-bar").style.width = `${player.hp / player.maxHP * 100}%`;
+    updatePlayerBattleHP();
 
     renderPlayer();
+
     enemyTurn();
+
 }
 
+
+// POWRÓT Z PRZEDMIOTÓW
+
 $("close-items").addEventListener("click", () => {
+
     $("item-panel").hidden = true;
 
     $("fight-button").hidden = false;
     $("item-button").hidden = false;
     $("escape-button").hidden = false;
+
 });
 
-// Ucieczka
+
+// UCIECZKA
 
 $("escape-button").addEventListener("click", () => {
+
     if (!battleActive) return;
 
     endBattle();
 
     $("result-title").textContent = "Uciekłeś!";
-    $("result-description").textContent = "Zadanie nadal czeka na ukończenie.";
+
+    $("result-description").textContent =
+        "Zadanie nadal czeka na ukończenie.";
+
 });
 
-// Zdobywanie doświadczenia
+
+// ZDOBYWANIE DOŚWIADCZENIA
 
 function gainXP(amount) {
-    player.xp += amount;
+
+    const bonus = 1 + getEffectiveStat("luck") * 0.05;
+
+    const gainedXP = Math.floor(amount * bonus);
+
+    player.xp += gainedXP;
 
     let levelUps = 0;
 
     while (player.xp >= player.maxXP) {
+
         player.xp -= player.maxXP;
         player.level++;
-
         player.maxXP += 50;
+        player.skillPoints += 3;
+
         levelUps++;
+
     }
 
     if (levelUps > 0) {
+
         $("battle-log").textContent =
-            `Awans! Geralt osiągnął poziom ${player.level}!`;
+            `Awans! Geralt osiągnął poziom ${player.level}! Otrzymujesz ${levelUps * 3} punktów umiejętności!`;
+
     }
 
     renderPlayer();
+
+    return gainedXP;
+
 }
 
-// Zwycięstwo
+
+// ZWYCIĘSTWO
 
 function winBattle() {
+
     endBattle();
 
-    player.gold += currentQuest.reward;
+    const goldReward = Math.floor(
+        currentQuest.reward *
+        (1 + getEffectiveStat("luck") * 0.05)
+    );
 
     const xpReward = currentQuest.xp;
 
-    acceptedQuests = acceptedQuests.filter(id => id !== currentQuest.id);
+    player.gold += goldReward;
+
+    acceptedQuests = acceptedQuests.filter(
+        id => id !== currentQuest.id
+    );
+
     completedQuests.push(currentQuest.id);
 
     const previousLevel = player.level;
 
-    gainXP(xpReward);
+    const gainedXP = gainXP(xpReward);
 
     $("battle-result").hidden = false;
+
     $("result-title").textContent = "Zwycięstwo!";
 
     let description =
-        `Pokonałeś przeciwnika! Otrzymujesz ${currentQuest.reward} złota i ${xpReward} XP!`;
+        `Pokonałeś przeciwnika! Otrzymujesz ${goldReward} złota i ${gainedXP} XP!`;
 
     if (player.level > previousLevel) {
-        description += ` Awansowałeś na poziom ${player.level}!`;
+
+        description +=
+            ` Awansowałeś na poziom ${player.level}!`;
+
+        description +=
+            ` Otrzymujesz ${(player.level - previousLevel) * 3} punktów umiejętności!`;
+
     }
 
     $("result-description").textContent = description;
 
     renderPlayer();
+
 }
 
-// Porażka
+
+// PORAŻKA
 
 function loseBattle() {
+
     endBattle();
 
-    $("battle-result").hidden = false;
     $("result-title").textContent = "Porażka!";
+
     $("result-description").textContent =
         "Geralt został pokonany. Po powrocie odzyskasz część zdrowia.";
 
     player.hp = 30;
+
+    renderPlayer();
+
 }
 
-// Zakończenie walki
+
+// ZAKOŃCZENIE WALKI
 
 function endBattle() {
+
     battleActive = false;
 
     clearInterval(attackInterval);
@@ -679,11 +1548,14 @@ function endBattle() {
     $("escape-button").hidden = true;
 
     $("battle-result").hidden = false;
+
 }
 
-// Powrót do questów
+
+// POWRÓT DO QUESTÓW
 
 $("return-button").addEventListener("click", () => {
+
     $("battle").hidden = true;
     $("battle-result").hidden = true;
 
@@ -699,17 +1571,21 @@ $("return-button").addEventListener("click", () => {
         tab.classList.remove("active");
     });
 
-    document.querySelector('[data-tab="questy"]').classList.add("active");
+    document.querySelector('[data-tab="questy"]')
+        .classList.add("active");
 
     renderPlayer();
     renderQuests();
+
 });
 
-// Przyciski walki
+
+// PRZYCISK ATAKU
 
 $("fight-button").addEventListener("click", startAttack);
 
-// Uruchomienie strony
+
+// URUCHOMIENIE STRONY
 
 renderPlayer();
 renderShop();

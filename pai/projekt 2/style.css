@@ -35,12 +35,14 @@ body {
 
 .tabs {
     display: flex;
+    flex-wrap: wrap;
     gap: 10px;
     margin-bottom: 25px;
 }
 
 .tab {
     flex: 1;
+    min-width: 100px;
     padding: 12px;
     background: #252525;
     color: white;
@@ -79,12 +81,14 @@ h2 {
     width: 85%;
     height: 100%;
     background: #b42e2e;
+    transition: width 0.3s;
 }
 
 .enemy-health-fill {
     width: 100%;
     height: 100%;
     background: #b42e2e;
+    transition: width 0.3s;
 }
 
 .experience {
@@ -193,6 +197,63 @@ button:disabled {
 #inventory-message {
     color: #d5a34b;
 }
+
+/* LEVEL UP */
+
+.points-info {
+    padding: 18px;
+    margin: 20px 0;
+    background: #292020;
+    border-left: 4px solid #c93b3b;
+    font-size: 18px;
+}
+
+.points-info strong {
+    color: #d5a34b;
+    margin-left: 8px;
+    font-size: 22px;
+}
+
+.levelup-stat {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 15px;
+    margin: 12px 0;
+    background: #222;
+}
+
+.levelup-stat-info {
+    flex: 1;
+}
+
+.levelup-stat-info h3 {
+    margin: 0 0 7px;
+    color: #8d2929;
+}
+
+.levelup-stat-info p {
+    margin: 5px 0;
+    color: #aaa;
+    font-size: 14px;
+}
+
+.levelup-stat-info strong {
+    color: white;
+}
+
+.levelup-stat button {
+    min-width: 90px;
+    padding: 10px;
+    background: #8d2929;
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-family: Georgia, serif;
+}
+
+/* WALKA */
 
 .battle-header {
     text-align: center;
@@ -330,21 +391,146 @@ button:disabled {
     text-align: center;
 }
 
+/* EQUIPMENT */
+
+.weight-box {
+    padding: 18px;
+    margin: 20px 0;
+    background: #292020;
+    border-left: 4px solid #c93b3b;
+}
+
+.weight-info {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.weight-info strong {
+    color: #d5a34b;
+}
+
+.weight-track {
+    width: 100%;
+    height: 15px;
+    background: #444;
+}
+
+.weight-fill {
+    width: 0%;
+    height: 100%;
+    background: #4c9b52;
+    transition: width 0.3s;
+}
+
+.weight-fill.overweight {
+    background: #c93b3b;
+}
+
+#weight-message {
+    margin-bottom: 0;
+    color: #d5a34b;
+}
+
+#weight-message.overweight {
+    color: #e05252;
+}
+
+.equipment-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.equipment-stat {
+    padding: 15px;
+    background: #222;
+}
+
+.equipment-stat span,
+.equipment-stat strong {
+    display: block;
+}
+
+.equipment-stat strong {
+    margin-top: 8px;
+    color: #d5a34b;
+    font-size: 20px;
+}
+
+.equipment-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 15px 0 25px;
+}
+
+.equipment-item {
+    width: 160px;
+    padding: 12px;
+    background: #252525;
+    text-align: center;
+    border: 1px solid #444;
+}
+
+.equipment-item.equipped {
+    border: 1px solid #d5a34b;
+}
+
+.equipment-item img {
+    width: 100%;
+    height: 100px;
+    object-fit: contain;
+    margin-bottom: 8px;
+}
+
+.equipment-item p {
+    color: #aaa;
+    font-size: 13px;
+}
+
+.equipment-item button {
+    width: 100%;
+    padding: 9px;
+    background: #8d2929;
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-family: Georgia, serif;
+}
+
+.equipment-item button:disabled {
+    background: #444;
+}
+
+.shop-item img {
+    display: block;
+    width: 90px;
+    height: 90px;
+    object-fit: contain;
+    margin: 0 auto 10px;
+}
+
+.shop-item {
+    width: 190px;
+    text-align: center;
+}
+
+#equipment-message {
+    color: #d5a34b;
+}
+
 @media (max-width: 500px) {
-    .character {
-        padding: 18px;
+    .equipment-stats {
+        grid-template-columns: 1fr;
     }
 
-    .header h1 {
-        font-size: 27px;
+    .equipment-item {
+        width: calc(50% - 6px);
     }
 
-    .battle-actions {
-        flex-direction: column;
-    }
-
-    .enemy-icon {
-        width: 170px;
-        height: 170px;
+    .shop-item {
+        width: 100%;
     }
 }
