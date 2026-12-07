@@ -1,0 +1,5 @@
+w pliku znajduaja się dane uczniów imie nazwisko klasa nr (po spacji)
+
+napisz dwie klasy: uczen z metodami: wypisz wczytaj z pliku zapisz do pliku przechowaju dane 1 ucznia
+2 klasa grupa która zawiera vector dynamiczny pojedynczej grupy np. 4Blo z metodami wypisz wczytaj z pliku zapisz do pliku
+3 klasa szkola zawiera vector klas, wczytaj dane uczniów, posegreguj w odpowiednich klasach klasy posortuj według według numeru, a uczniów według nazwisk i wypisz wszystkie dane 
