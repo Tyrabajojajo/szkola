@@ -18,6 +18,8 @@ const player = {
     weapon: {
         id: "starter-sword",
         name: "Srebrny miecz",
+        baseName: "Srebrny miecz",
+        upgradeLevel: 0,
         dmg: 15,
         image: "anigivare.jpg",
         weight: 3
@@ -344,6 +346,10 @@ document.querySelectorAll(".tab").forEach(button => {
             renderEquipment();
         }
 
+        if (button.dataset.tab === "kuznia") {
+            renderForge();
+        }
+
     });
 });
 
@@ -384,6 +390,7 @@ function renderPlayer() {
     renderInventory();
     renderLevelUp();
     renderEquipment();
+    renderForge();
 }
 
 
@@ -787,7 +794,11 @@ function buyItem(index) {
 
     } else if (item.type === "weapon") {
 
-        player.ownedWeapons.push({ ...item });
+        player.ownedWeapons.push({
+            ...item,
+            baseName: item.name,
+            upgradeLevel: 0
+        });
 
     } else {
 
@@ -818,6 +829,70 @@ function buyItem(index) {
 
 }
 
+
+// KUŹNIA
+
+function renderForge() {
+    const container = $("forge-weapon");
+    if (!container) return;
+
+    const weapon = player.weapon;
+    const level = weapon.upgradeLevel || 0;
+    const price = (level + 1) * 100;
+
+    container.innerHTML = `
+        <div class="forge-item">
+            <img src="${weapon.image}" alt="${weapon.name}">
+            <h3>${weapon.name}</h3>
+            <p>Poziom ulepszenia: +${level} / +5</p>
+            <p>Obrażenia: ${weapon.dmg}</p>
+            ${level < 5
+                ? `<p>Koszt ulepszenia do +${level + 1}: ${price} złota</p>
+                   <button id="forge-upgrade">ULEPSZ BROŃ</button>`
+                : `<p class="forge-max">Broń osiągnęła maksymalny poziom!</p>`}
+        </div>
+    `;
+
+    const button = $("forge-upgrade");
+    if (button) {
+        button.disabled = player.gold < price;
+        button.addEventListener("click", upgradeWeapon);
+    }
+
+    $("forge-message").textContent =
+        level < 5 && player.gold < price
+            ? "Nie masz wystarczająco złota."
+            : "";
+}
+
+function upgradeWeapon() {
+    const weapon = player.weapon;
+    const level = weapon.upgradeLevel || 0;
+
+    if (level >= 5) {
+        $("forge-message").textContent = "Broń jest już maksymalnie ulepszona!";
+        return;
+    }
+
+    const price = (level + 1) * 100;
+
+    if (player.gold < price) {
+        $("forge-message").textContent = "Nie masz wystarczająco złota!";
+        return;
+    }
+
+    player.gold -= price;
+    weapon.upgradeLevel = level + 1;
+    weapon.dmg += 5;
+    weapon.baseName = weapon.baseName || weapon.name.replace(/\+\d+$/, "");
+    weapon.name = `${weapon.baseName} +${weapon.upgradeLevel}`;
+
+    $("forge-message").textContent =
+        `Ulepszono broń! ${weapon.name}, +5 obrażeń.`;
+
+    renderPlayer();
+    renderShop();
+}
 
 // LEVEL UP
 

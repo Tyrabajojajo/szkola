@@ -534,3 +534,42 @@ button:disabled {
         width: 100%;
     }
 }
+/* KUŹNIA */
+
+.forge-item {
+    max-width: 300px;
+    padding: 20px;
+    margin: 20px 0;
+    background: #222;
+    border: 1px solid #444;
+    text-align: center;
+}
+
+.forge-item img {
+    width: 140px;
+    height: 140px;
+    object-fit: contain;
+}
+
+.forge-item button {
+    width: 100%;
+    padding: 12px;
+    background: #8d2929;
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-family: Georgia, serif;
+}
+
+.forge-item button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.forge-max {
+    color: #d5a34b;
+}
+
+#forge-message {
+    color: #d5a34b;
+}
