@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pl">
 <head>
@@ -213,6 +214,8 @@
                 Rozpoczyna się walka!
             </div>
 
+            <!-- PANEL ATAKU -->
+
             <div id="attack-panel" class="attack-panel" hidden>
                 <h3>Wybierz moment ataku!</h3>
 
@@ -226,6 +229,8 @@
                 </button>
             </div>
 
+            <!-- PANEL PRZEDMIOTÓW -->
+
             <div id="item-panel" class="item-panel" hidden>
                 <h3>Wybierz przedmiot</h3>
                 <div id="battle-items"></div>
@@ -234,6 +239,27 @@
                     POWRÓT
                 </button>
             </div>
+
+            <!-- PANEL ZNAKÓW WIEDŹMIŃSKICH -->
+
+            <div id="sign-panel" class="item-panel" hidden>
+
+                <h3>Wiedźmińskie znaki</h3>
+
+                <p>
+                    Dostępne ładunki:
+                    <strong id="sign-charges">3 / 3</strong>
+                </p>
+
+                <div id="battle-signs"></div>
+
+                <button id="close-signs" class="battle-button secondary-button">
+                    POWRÓT
+                </button>
+
+            </div>
+
+            <!-- ZDROWIE GERALTA -->
 
             <div class="player-battle">
                 <div class="battle-player-info">
@@ -246,11 +272,16 @@
                 </div>
             </div>
 
+            <!-- PRZYCISKI WALKI -->
+
             <div class="battle-actions">
                 <button id="fight-button" class="battle-button">FIGHT</button>
                 <button id="item-button" class="battle-button">ITEM</button>
+                <button id="sign-button" class="battle-button">SIGNS</button>
                 <button id="escape-button" class="battle-button">ESCAPE</button>
             </div>
+
+            <!-- WYNIK WALKI -->
 
             <div id="battle-result" class="battle-result" hidden>
                 <h2 id="result-title"></h2>

@@ -573,3 +573,36 @@ button:disabled {
 #forge-message {
     color: #d5a34b;
 }
+
+#battle-signs {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin: 15px 0;
+}
+
+.sign-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 15px;
+    background: #252525;
+    color: white;
+    border: 1px solid #a58b55;
+    cursor: pointer;
+    text-align: left;
+}
+
+.sign-item strong {
+    color: #d6b66f;
+    font-size: 18px;
+}
+
+.sign-item span {
+    font-size: 13px;
+}
+
+.sign-item:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
